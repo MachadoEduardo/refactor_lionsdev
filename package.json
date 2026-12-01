@@ -7,7 +7,7 @@
     "dev": "tsx watch src/main/server.ts",
     "build": "tsc",
     "start": "node dist/main/server.js",
-    "seed": "tsx src/seed.ts",
+    "seed": "tsx src/main/seed.ts",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "license": "MIT",
