@@ -6,46 +6,6 @@ export function createLegacyRouter(db: Db, emailSender: EmailSender): Router {
   const router = Router();
   const sendEmail = (to: string, subject: string, body: string) => emailSender.send({ to, subject, body });
 
-  router.post('/products', async (req, res) => {
-    const { name, price, stock } = req.body;
-    if (!name) {
-      return res.status(400).json({ erro: 'nome é obrigatório' });
-    }
-    if (price === undefined || price <= 0) {
-      return res.status(400).json({ error: 'Preço inválido' });
-    }
-    const result = await db.collection('products').insertOne({
-      name,
-      price,
-      stock: stock ?? 0,
-      createdAt: new Date(),
-    });
-    res.status(201).json({ id: result.insertedId, name, price, stock: stock ?? 0 });
-  });
-
-  router.get('/products', async (req, res) => {
-    const filter: any = {};
-    if (req.query.q) {
-      filter.name = { $regex: String(req.query.q), $options: 'i' };
-    }
-    const products = await db.collection('products').find(filter).toArray();
-    res.json(products.map((p) => ({ id: p._id, name: p.name, price: p.price, stock: p.stock })));
-  });
-
-  router.patch('/products/:id/stock', async (req, res) => {
-    const { quantity } = req.body;
-    if (typeof quantity !== 'number') {
-      return res.status(400).json({ error: 'quantity deve ser um número' });
-    }
-    const product = await db.collection('products').findOne({ _id: new ObjectId(req.params.id) });
-    if (!product) return res.status(404).json({ error: 'Produto não encontrado' });
-    if (product.stock + quantity < 0) {
-      return res.status(400).json({ error: 'Estoque não pode ficar negativo' });
-    }
-    await db.collection('products').updateOne({ _id: product._id }, { $inc: { stock: quantity } });
-    res.json({ id: product._id, stock: product.stock + quantity });
-  });
-
   router.post('/customers', async (req, res) => {
     const { name, email, vip } = req.body;
     if (!name || !email) {
