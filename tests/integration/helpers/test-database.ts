@@ -1,13 +1,12 @@
-import { getDb } from '../../../src/app';
+import { mongoConnection } from './test-app';
 
-const collectionNames = ['products', 'customers', 'orders'];
+const collectionNames = ['products', 'customers', 'orders', 'coupons'];
 
 export async function clearDatabase() {
-  const db = await getDb();
-  await Promise.all(collectionNames.map((name) => db.collection(name).deleteMany({})));
+  const { database } = mongoConnection;
+  await Promise.all(collectionNames.map((name) => database.collection(name).deleteMany({})));
 }
 
 export async function closeDatabase() {
-  const db = await getDb();
-  await db.client.close();
+  await mongoConnection.client.close();
 }
