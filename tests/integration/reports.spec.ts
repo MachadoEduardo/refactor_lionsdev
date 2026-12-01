@@ -24,6 +24,18 @@ describe('Reports API', () => {
       expect(response.body).toEqual({ orders: 2, revenue: 119.7 });
     });
 
+    it('ignores canceled orders', async () => {
+      const customer = await createCustomer();
+      const product = await createProduct({ price: 50 });
+      await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 1 }] });
+      const canceled = await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 2 }] });
+      await api().patch(`/orders/${canceled.body.id}/cancel`);
+
+      const response = await api().get('/reports/revenue');
+
+      expect(response.body).toEqual({ orders: 1, revenue: 50 });
+    });
+
     it('sums the order totals with every discount applied', async () => {
       const vipCustomer = await createCustomer({ vip: true });
       const product = await createProduct({ price: 100 });

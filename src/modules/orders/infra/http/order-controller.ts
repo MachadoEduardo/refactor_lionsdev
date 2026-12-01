@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { CancelOrder } from '../../application/cancel-order';
 import { GetOrder } from '../../application/get-order';
 import { ListOrders } from '../../application/list-orders';
 import { PlaceOrder } from '../../application/place-order';
@@ -11,6 +12,7 @@ export class OrderController {
     private readonly listOrders: ListOrders,
     private readonly getOrder: GetOrder,
     private readonly shipOrder: ShipOrder,
+    private readonly cancelOrder: CancelOrder,
   ) {}
 
   place = async (request: Request, response: Response) => {
@@ -30,6 +32,11 @@ export class OrderController {
 
   ship = async (request: Request<{ id: string }>, response: Response) => {
     const order = await this.shipOrder.execute(request.params.id);
+    response.json({ id: order.id, status: order.status });
+  };
+
+  cancel = async (request: Request<{ id: string }>, response: Response) => {
+    const order = await this.cancelOrder.execute(request.params.id);
     response.json({ id: order.id, status: order.status });
   };
 }

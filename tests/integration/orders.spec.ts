@@ -214,4 +214,53 @@ describe('Orders API', () => {
       expect(response.status).toBe(404);
     });
   });
+
+  describe('PATCH /orders/:id/cancel', () => {
+    it('cancels a pending order and returns its items to the stock', async () => {
+      const customer = await createCustomer();
+      const product = await createProduct({ stock: 10 });
+      const created = await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 4 }] });
+
+      const response = await api().patch(`/orders/${created.body.id}/cancel`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ id: created.body.id, status: 'CANCELADO' });
+      const products = await api().get('/products');
+      expect(products.body[0].stock).toBe(10);
+      const details = await api().get(`/orders/${created.body.id}`);
+      expect(details.body.status).toBe('CANCELADO');
+    });
+
+    it('does not cancel a shipped order', async () => {
+      const customer = await createCustomer();
+      const product = await createProduct({ stock: 10 });
+      const created = await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 4 }] });
+      await api().patch(`/orders/${created.body.id}/ship`);
+
+      const response = await api().patch(`/orders/${created.body.id}/cancel`);
+
+      expect(response.status).toBe(400);
+      const products = await api().get('/products');
+      expect(products.body[0].stock).toBe(6);
+    });
+
+    it('does not cancel an order twice', async () => {
+      const customer = await createCustomer();
+      const product = await createProduct({ stock: 10 });
+      const created = await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 4 }] });
+      await api().patch(`/orders/${created.body.id}/cancel`);
+
+      const response = await api().patch(`/orders/${created.body.id}/cancel`);
+
+      expect(response.status).toBe(400);
+      const products = await api().get('/products');
+      expect(products.body[0].stock).toBe(10);
+    });
+
+    it('returns 404 for an unknown order', async () => {
+      const response = await api().patch(`/orders/${unknownId}/cancel`);
+
+      expect(response.status).toBe(404);
+    });
+  });
 });

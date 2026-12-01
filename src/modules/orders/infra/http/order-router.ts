@@ -7,5 +7,6 @@ export function createOrderRouter(controller: OrderController): Router {
   router.get('/orders', controller.list);
   router.get('/orders/:id', controller.findById);
   router.patch('/orders/:id/ship', controller.ship);
+  router.patch('/orders/:id/cancel', controller.cancel);
   return router;
 }

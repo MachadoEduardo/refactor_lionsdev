@@ -108,6 +108,12 @@ export class Order {
     this.props.shippedAt = shippedAt;
   }
 
+  cancel(canceledAt: Date): void {
+    this.assertIsPending('Só pedidos pendentes podem ser cancelados');
+    this.props.status = OrderStatus.Canceled;
+    this.props.canceledAt = canceledAt;
+  }
+
   private assertIsPending(message: string) {
     if (this.props.status !== OrderStatus.Pending) {
       throw new DomainError(message);

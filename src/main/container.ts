@@ -14,6 +14,7 @@ import { UpdateCustomer } from '../modules/customers/application/update-customer
 import { MongoCustomerRepository } from '../modules/customers/infra/database/mongo-customer-repository';
 import { CustomerController } from '../modules/customers/infra/http/customer-controller';
 import { FixedCouponRepository } from '../modules/coupons/infra/fixed-coupon-repository';
+import { CancelOrder } from '../modules/orders/application/cancel-order';
 import { GetOrder } from '../modules/orders/application/get-order';
 import { ListOrders } from '../modules/orders/application/list-orders';
 import { PlaceOrder } from '../modules/orders/application/place-order';
@@ -54,6 +55,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     new ListOrders(orderRepository),
     new GetOrder(orderRepository),
     new ShipOrder(orderRepository, customerRepository, emailSender, clock),
+    new CancelOrder(orderRepository, productRepository, customerRepository, emailSender, clock),
   );
 
   return {

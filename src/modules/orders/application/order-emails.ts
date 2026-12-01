@@ -17,3 +17,11 @@ export function orderShippedEmail(customer: Customer): EmailMessage {
     body: `Olá ${customer.name}, seu pedido saiu para entrega.`,
   };
 }
+
+export function orderCanceledEmail(customer: Customer): EmailMessage {
+  return {
+    to: customer.email.value,
+    subject: 'Pedido cancelado',
+    body: `Olá ${customer.name}, seu pedido foi cancelado.`,
+  };
+}
