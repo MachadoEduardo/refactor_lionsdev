@@ -17,6 +17,13 @@ export async function createCustomer(overrides: Record<string, unknown> = {}) {
   return response.body;
 }
 
+export async function createCoupon(overrides: Record<string, unknown> = {}) {
+  const response = await api()
+    .post('/coupons')
+    .send({ code: 'LIONS10', discountPercentage: 10, expiresAt: '2099-12-31T23:59:59.000Z', ...overrides });
+  return response.body;
+}
+
 export async function createOrder(body: Record<string, unknown>) {
   return api().post('/orders').send(body);
 }

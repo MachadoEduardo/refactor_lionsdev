@@ -51,8 +51,14 @@ export function createOrderTestContext() {
     return product;
   }
 
-  async function givenCoupon(code: string, discountPercentage: number) {
-    const coupon = Coupon.restore({ code, discountPercentage });
+  async function givenCoupon(code: string, discountPercentage: number, expiresAt = new Date('2099-12-31T23:59:59Z')) {
+    const coupon = Coupon.create({
+      id: couponRepository.nextId(),
+      code,
+      discountPercentage,
+      expiresAt,
+      createdAt: clock.now(),
+    });
     await couponRepository.save(coupon);
     return coupon;
   }

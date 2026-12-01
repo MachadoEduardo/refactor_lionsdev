@@ -1,4 +1,4 @@
-import { api, createCustomer, createOrder, createProduct } from './helpers/api-fixtures';
+import { api, createCoupon, createCustomer, createOrder, createProduct } from './helpers/api-fixtures';
 import { clearDatabase, closeDatabase } from './helpers/test-database';
 
 describe('Reports API', () => {
@@ -37,6 +37,7 @@ describe('Reports API', () => {
     });
 
     it('sums the order totals with every discount applied', async () => {
+      await createCoupon({ code: 'BLACKFRIDAY', discountPercentage: 30 });
       const vipCustomer = await createCustomer({ vip: true });
       const product = await createProduct({ price: 100 });
       await createOrder({

@@ -1,4 +1,6 @@
 import { Db } from 'mongodb';
+import { Coupon } from '../modules/coupons/domain/coupon';
+import { MongoCouponRepository } from '../modules/coupons/infra/database/mongo-coupon-repository';
 import { Customer } from '../modules/customers/domain/customer';
 import { MongoCustomerRepository } from '../modules/customers/infra/database/mongo-customer-repository';
 import { Product } from '../modules/products/domain/product';
@@ -17,6 +19,17 @@ const sampleCustomers = [
   { name: 'Ana Souza', email: 'ana@example.com', vip: false },
   { name: 'Bruno Lima', email: 'bruno@example.com', vip: true },
 ];
+
+const sampleCoupons = [
+  { code: 'LIONS10', discountPercentage: 10 },
+  { code: 'BLACKFRIDAY', discountPercentage: 30 },
+];
+
+function oneYearFromNow(): Date {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() + 1);
+  return date;
+}
 
 async function clearCollections(database: Db) {
   const collectionNames = ['products', 'customers', 'orders', 'coupons'];
@@ -43,12 +56,23 @@ async function seedCustomers(database: Db) {
   console.table(customers.map((customer) => ({ id: customer.id, nome: customer.name, vip: customer.isVip })));
 }
 
+async function seedCoupons(database: Db) {
+  const couponRepository = new MongoCouponRepository(database);
+  const coupons = sampleCoupons.map((sample) =>
+    Coupon.create({ ...sample, id: couponRepository.nextId(), expiresAt: oneYearFromNow(), createdAt: new Date() }),
+  );
+  await Promise.all(coupons.map((coupon) => couponRepository.save(coupon)));
+  console.log('Cupons criados:');
+  console.table(coupons.map((coupon) => ({ codigo: coupon.code, desconto: `${coupon.discountPercentage}%` })));
+}
+
 async function seed() {
   const { client, database } = createMongoConnection(config.mongoUrl, config.databaseName);
   try {
     await clearCollections(database);
     await seedProducts(database);
     await seedCustomers(database);
+    await seedCoupons(database);
   } finally {
     await client.close();
   }

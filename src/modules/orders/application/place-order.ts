@@ -2,7 +2,7 @@ import { InvalidInputError, NotFoundError } from '../../../shared/application/ap
 import { Clock } from '../../../shared/application/clock';
 import { EmailSender } from '../../../shared/application/email-sender';
 import { DomainError } from '../../../shared/domain/domain-error';
-import { Coupon } from '../../coupons/domain/coupon';
+import { Coupon, normalizeCouponCode } from '../../coupons/domain/coupon';
 import { CouponRepository } from '../../coupons/domain/coupon-repository';
 import { Customer } from '../../customers/domain/customer';
 import { CustomerRepository } from '../../customers/domain/customer-repository';
@@ -40,9 +40,10 @@ export class PlaceOrder {
   ) {}
 
   async execute({ customerId, items = [], coupon: couponCode }: PlaceOrderInput): Promise<Order> {
+    const placedAt = this.clock.now();
     const customer = await this.findCustomer(customerId);
     const { orderItems, reservedProducts } = await this.reserveItems(items);
-    const coupon = await this.findCoupon(couponCode);
+    const coupon = couponCode ? await this.findUsableCoupon(couponCode, customer, placedAt) : null;
 
     const order = Order.place({
       id: this.orderRepository.nextId(),
@@ -50,7 +51,7 @@ export class PlaceOrder {
       isVipCustomer: customer.isVip,
       items: orderItems,
       coupon,
-      placedAt: this.clock.now(),
+      placedAt,
     });
 
     await this.productRepository.saveAll(reservedProducts);
@@ -100,12 +101,31 @@ export class PlaceOrder {
     return product;
   }
 
-  private async findCoupon(couponCode?: string): Promise<Coupon | null> {
-    if (!couponCode) return null;
-    const coupon = await this.couponRepository.findByCode(couponCode);
+  private async findUsableCoupon(couponCode: string, customer: Customer, placedAt: Date): Promise<Coupon> {
+    const coupon = await this.findCoupon(couponCode);
+    this.ensureCouponIsWithinValidity(coupon, placedAt);
+    await this.ensureCouponWasNotUsedByCustomer(coupon, customer);
+    return coupon;
+  }
+
+  private async findCoupon(couponCode: string): Promise<Coupon> {
+    const coupon = await this.couponRepository.findByCode(normalizeCouponCode(String(couponCode)));
     if (!coupon) {
       throw new DomainError('Cupom inválido');
     }
     return coupon;
+  }
+
+  private ensureCouponIsWithinValidity(coupon: Coupon, placedAt: Date) {
+    if (!coupon.isValidAt(placedAt)) {
+      throw new DomainError('Cupom fora da validade');
+    }
+  }
+
+  private async ensureCouponWasNotUsedByCustomer(coupon: Coupon, customer: Customer) {
+    const alreadyUsed = await this.orderRepository.hasCustomerUsedCoupon(customer.id, coupon.code);
+    if (alreadyUsed) {
+      throw new DomainError('Este cliente já utilizou este cupom');
+    }
   }
 }

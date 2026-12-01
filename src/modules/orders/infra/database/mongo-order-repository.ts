@@ -52,6 +52,13 @@ export class MongoOrderRepository implements OrderRepository {
     return documents.map((document) => this.toEntity(document));
   }
 
+  async hasCustomerUsedCoupon(customerId: string, couponCode: string): Promise<boolean> {
+    const customerObjectId = toObjectId(customerId);
+    if (!customerObjectId) return false;
+    const usage = await this.collection.countDocuments({ customerId: customerObjectId, coupon: couponCode }, { limit: 1 });
+    return usage > 0;
+  }
+
   private toDocument(order: Order): OrderDocument {
     return {
       _id: new ObjectId(order.id),

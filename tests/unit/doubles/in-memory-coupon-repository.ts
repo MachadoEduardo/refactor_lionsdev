@@ -3,6 +3,12 @@ import { CouponRepository } from '../../../src/modules/coupons/domain/coupon-rep
 
 export class InMemoryCouponRepository implements CouponRepository {
   private readonly coupons = new Map<string, Coupon>();
+  private lastId = 0;
+
+  nextId(): string {
+    this.lastId += 1;
+    return `coupon-${this.lastId}`;
+  }
 
   async save(coupon: Coupon): Promise<void> {
     this.coupons.set(coupon.code, coupon);

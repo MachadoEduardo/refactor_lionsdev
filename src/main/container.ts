@@ -13,7 +13,9 @@ import { RegisterCustomer } from '../modules/customers/application/register-cust
 import { UpdateCustomer } from '../modules/customers/application/update-customer';
 import { MongoCustomerRepository } from '../modules/customers/infra/database/mongo-customer-repository';
 import { CustomerController } from '../modules/customers/infra/http/customer-controller';
-import { FixedCouponRepository } from '../modules/coupons/infra/fixed-coupon-repository';
+import { RegisterCoupon } from '../modules/coupons/application/register-coupon';
+import { MongoCouponRepository } from '../modules/coupons/infra/database/mongo-coupon-repository';
+import { CouponController } from '../modules/coupons/infra/http/coupon-controller';
 import { CancelOrder } from '../modules/orders/application/cancel-order';
 import { GetOrder } from '../modules/orders/application/get-order';
 import { ListOrders } from '../modules/orders/application/list-orders';
@@ -36,7 +38,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
   const productRepository = new MongoProductRepository(database);
   const customerRepository = new MongoCustomerRepository(database);
   const orderRepository = new MongoOrderRepository(database);
-  const couponRepository = new FixedCouponRepository();
+  const couponRepository = new MongoCouponRepository(database);
 
   const productController = new ProductController(
     new RegisterProduct(productRepository, clock),
@@ -62,6 +64,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     productController,
     customerController,
     orderController,
+    couponController: new CouponController(new RegisterCoupon(couponRepository, clock)),
     reportController: new ReportController(new GetRevenueReport(orderRepository)),
   };
 }

@@ -21,4 +21,10 @@ export class InMemoryOrderRepository implements OrderRepository {
   async findAllFromNewest(): Promise<Order[]> {
     return [...this.orders.values()].sort((first, second) => second.createdAt.getTime() - first.createdAt.getTime());
   }
+
+  async hasCustomerUsedCoupon(customerId: string, couponCode: string): Promise<boolean> {
+    return [...this.orders.values()].some(
+      (order) => order.customerId === customerId && order.couponCode === couponCode,
+    );
+  }
 }

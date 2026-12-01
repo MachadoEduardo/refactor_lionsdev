@@ -1,4 +1,4 @@
-import { api, createCustomer, createOrder, createProduct } from './helpers/api-fixtures';
+import { api, createCoupon, createCustomer, createOrder, createProduct } from './helpers/api-fixtures';
 import { clearDatabase, closeDatabase } from './helpers/test-database';
 
 const unknownId = '000000000000000000000000';
@@ -27,6 +27,8 @@ describe('Orders API', () => {
       ['LIONS10', 90],
       ['BLACKFRIDAY', 70],
     ])('applies the coupon %s', async (coupon, expectedTotal) => {
+      await createCoupon({ code: 'LIONS10', discountPercentage: 10 });
+      await createCoupon({ code: 'BLACKFRIDAY', discountPercentage: 30 });
       const customer = await createCustomer();
       const product = await createProduct({ price: 100 });
 
@@ -40,6 +42,7 @@ describe('Orders API', () => {
     });
 
     it('gives VIP customers 5% more after the coupon', async () => {
+      await createCoupon({ code: 'LIONS10', discountPercentage: 10 });
       const customer = await createCustomer({ vip: true });
       const product = await createProduct({ price: 100 });
 
@@ -153,6 +156,7 @@ describe('Orders API', () => {
 
   describe('GET /orders/:id', () => {
     it('details an order with subtotal and total', async () => {
+      await createCoupon({ code: 'LIONS10', discountPercentage: 10 });
       const customer = await createCustomer();
       const product = await createProduct({ name: 'Caneca Dev', price: 40 });
       const created = await createOrder({
