@@ -39,6 +39,15 @@ Content-Type: application/json
 
 { "name": "Carla D." }
 
+### Listar pedidos do cliente
+GET {{baseUrl}}/customers/{{customerId}}/orders
+
+### Cadastrar cupom
+POST {{baseUrl}}/coupons
+Content-Type: application/json
+
+{ "code": "NATAL25", "discountPercentage": 25, "expiresAt": "2026-12-25T23:59:59.000Z" }
+
 ### Criar pedido
 POST {{baseUrl}}/orders
 Content-Type: application/json
@@ -57,6 +66,9 @@ GET {{baseUrl}}/orders/{{orderId}}
 
 ### Enviar pedido
 PATCH {{baseUrl}}/orders/{{orderId}}/ship
+
+### Cancelar pedido
+PATCH {{baseUrl}}/orders/{{orderId}}/cancel
 
 ### Relatório de faturamento
 GET {{baseUrl}}/reports/revenue
