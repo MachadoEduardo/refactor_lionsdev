@@ -1,12 +1,14 @@
 import express from 'express';
 import { errorHandler } from '../shared/infra/http/error-handler';
 import { createProductRouter } from '../modules/products/infra/http/product-router';
+import { createCustomerRouter } from '../modules/customers/infra/http/customer-router';
 import { Container } from './container';
 
 export function createApp(container: Container) {
   const app = express();
   app.use(express.json());
   app.use(createProductRouter(container.productController));
+  app.use(createCustomerRouter(container.customerController));
   app.use(container.legacyRouter);
   app.use(errorHandler);
   return app;

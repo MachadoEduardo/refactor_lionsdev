@@ -6,49 +6,6 @@ export function createLegacyRouter(db: Db, emailSender: EmailSender): Router {
   const router = Router();
   const sendEmail = (to: string, subject: string, body: string) => emailSender.send({ to, subject, body });
 
-  router.post('/customers', async (req, res) => {
-    const { name, email, vip } = req.body;
-    if (!name || !email) {
-      return res.status(400).json({ erro: 'nome e email são obrigatórios' });
-    }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return res.status(400).json({ error: 'E-mail inválido' });
-    }
-    const exists = await db.collection('customers').findOne({ email: email.toLowerCase() });
-    if (exists) {
-      return res.status(409).json({ error: 'Já existe um cliente com este e-mail' });
-    }
-    const result = await db.collection('customers').insertOne({
-      name,
-      email: email.toLowerCase(),
-      vip: vip == true,
-      createdAt: new Date(),
-    });
-    res.status(201).json({ id: result.insertedId, name, email: email.toLowerCase(), vip: vip == true });
-  });
-
-  router.get('/customers/:id', async (req, res) => {
-    const c = await db.collection('customers').findOne({ _id: new ObjectId(req.params.id) });
-    if (!c) return res.status(404).json({ error: 'Cliente não encontrado' });
-    res.json({ id: c._id, name: c.name, email: c.email, vip: c.vip });
-  });
-
-  router.put('/customers/:id', async (req, res) => {
-    const { name, email } = req.body;
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return res.status(400).json({ erro: 'email invalido' });
-    }
-    const update: any = {};
-    if (name) update.name = name;
-    if (email) update.email = email;
-    const result = await db.collection('customers').updateOne(
-      { _id: new ObjectId(req.params.id) },
-      { $set: update },
-    );
-    if (result.matchedCount == 0) return res.status(404).json({ error: 'Cliente não encontrado' });
-    res.json({ ok: true });
-  });
-
   router.post('/orders', async (req, res) => {
     const { customerId, items, coupon } = req.body;
     if (!customerId) {

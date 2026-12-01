@@ -9,6 +9,11 @@ import { ListProducts } from '../modules/products/application/list-products';
 import { RegisterProduct } from '../modules/products/application/register-product';
 import { MongoProductRepository } from '../modules/products/infra/database/mongo-product-repository';
 import { ProductController } from '../modules/products/infra/http/product-controller';
+import { GetCustomer } from '../modules/customers/application/get-customer';
+import { RegisterCustomer } from '../modules/customers/application/register-customer';
+import { UpdateCustomer } from '../modules/customers/application/update-customer';
+import { MongoCustomerRepository } from '../modules/customers/infra/database/mongo-customer-repository';
+import { CustomerController } from '../modules/customers/infra/http/customer-controller';
 
 export interface ContainerOverrides {
   emailSender?: EmailSender;
@@ -20,6 +25,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
   const clock = overrides.clock ?? new SystemClock();
 
   const productRepository = new MongoProductRepository(database);
+  const customerRepository = new MongoCustomerRepository(database);
 
   const productController = new ProductController(
     new RegisterProduct(productRepository, clock),
@@ -27,8 +33,15 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     new AdjustProductStock(productRepository),
   );
 
+  const customerController = new CustomerController(
+    new RegisterCustomer(customerRepository, clock),
+    new GetCustomer(customerRepository),
+    new UpdateCustomer(customerRepository),
+  );
+
   return {
     productController,
+    customerController,
     legacyRouter: createLegacyRouter(database, emailSender),
   };
 }
