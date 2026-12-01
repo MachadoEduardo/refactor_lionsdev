@@ -14,6 +14,13 @@ import { RegisterCustomer } from '../modules/customers/application/register-cust
 import { UpdateCustomer } from '../modules/customers/application/update-customer';
 import { MongoCustomerRepository } from '../modules/customers/infra/database/mongo-customer-repository';
 import { CustomerController } from '../modules/customers/infra/http/customer-controller';
+import { FixedCouponRepository } from '../modules/coupons/infra/fixed-coupon-repository';
+import { GetOrder } from '../modules/orders/application/get-order';
+import { ListOrders } from '../modules/orders/application/list-orders';
+import { PlaceOrder } from '../modules/orders/application/place-order';
+import { ShipOrder } from '../modules/orders/application/ship-order';
+import { MongoOrderRepository } from '../modules/orders/infra/database/mongo-order-repository';
+import { OrderController } from '../modules/orders/infra/http/order-controller';
 
 export interface ContainerOverrides {
   emailSender?: EmailSender;
@@ -26,6 +33,8 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
 
   const productRepository = new MongoProductRepository(database);
   const customerRepository = new MongoCustomerRepository(database);
+  const orderRepository = new MongoOrderRepository(database);
+  const couponRepository = new FixedCouponRepository();
 
   const productController = new ProductController(
     new RegisterProduct(productRepository, clock),
@@ -39,10 +48,18 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     new UpdateCustomer(customerRepository),
   );
 
+  const orderController = new OrderController(
+    new PlaceOrder(orderRepository, customerRepository, productRepository, couponRepository, emailSender, clock),
+    new ListOrders(orderRepository),
+    new GetOrder(orderRepository),
+    new ShipOrder(orderRepository, customerRepository, emailSender, clock),
+  );
+
   return {
     productController,
     customerController,
-    legacyRouter: createLegacyRouter(database, emailSender),
+    orderController,
+    legacyRouter: createLegacyRouter(database),
   };
 }
 
