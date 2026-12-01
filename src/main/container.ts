@@ -3,7 +3,6 @@ import { Clock } from '../shared/application/clock';
 import { EmailSender } from '../shared/application/email-sender';
 import { SystemClock } from '../shared/infra/clock/system-clock';
 import { ConsoleEmailSender } from '../shared/infra/email/console-email-sender';
-import { createLegacyRouter } from '../legacy/legacy-router';
 import { AdjustProductStock } from '../modules/products/application/adjust-product-stock';
 import { ListProducts } from '../modules/products/application/list-products';
 import { RegisterProduct } from '../modules/products/application/register-product';
@@ -21,6 +20,8 @@ import { PlaceOrder } from '../modules/orders/application/place-order';
 import { ShipOrder } from '../modules/orders/application/ship-order';
 import { MongoOrderRepository } from '../modules/orders/infra/database/mongo-order-repository';
 import { OrderController } from '../modules/orders/infra/http/order-controller';
+import { GetRevenueReport } from '../modules/reports/application/get-revenue-report';
+import { ReportController } from '../modules/reports/infra/http/report-controller';
 
 export interface ContainerOverrides {
   emailSender?: EmailSender;
@@ -59,7 +60,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     productController,
     customerController,
     orderController,
-    legacyRouter: createLegacyRouter(database),
+    reportController: new ReportController(new GetRevenueReport(orderRepository)),
   };
 }
 

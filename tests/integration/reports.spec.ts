@@ -23,5 +23,19 @@ describe('Reports API', () => {
 
       expect(response.body).toEqual({ orders: 2, revenue: 119.7 });
     });
+
+    it('sums the order totals with every discount applied', async () => {
+      const vipCustomer = await createCustomer({ vip: true });
+      const product = await createProduct({ price: 100 });
+      await createOrder({
+        customerId: vipCustomer.id,
+        items: [{ productId: product.id, quantity: 1 }],
+        coupon: 'BLACKFRIDAY',
+      });
+
+      const response = await api().get('/reports/revenue');
+
+      expect(response.body).toEqual({ orders: 1, revenue: 66.5 });
+    });
   });
 });
