@@ -52,6 +52,23 @@ describe('Customer use cases', () => {
       expect(updated?.email.value).toBe('ana.souza@example.com');
     });
 
+    it('does not accept an e-mail that belongs to another customer', async () => {
+      const ana = await registerCustomer.execute({ name: 'Ana', email: 'ana@example.com' });
+      await registerCustomer.execute({ name: 'Bruno', email: 'bruno@example.com' });
+
+      await expect(
+        new UpdateCustomer(customerRepository).execute({ customerId: ana.id, email: 'BRUNO@example.com' }),
+      ).rejects.toThrow(ConflictError);
+    });
+
+    it('accepts the customer own e-mail', async () => {
+      const ana = await registerCustomer.execute({ name: 'Ana', email: 'ana@example.com' });
+
+      await expect(
+        new UpdateCustomer(customerRepository).execute({ customerId: ana.id, email: 'ana@example.com' }),
+      ).resolves.toBe(ana);
+    });
+
     it('fails for an unknown customer', async () => {
       await expect(
         new UpdateCustomer(customerRepository).execute({ customerId: 'unknown', name: 'Ana' }),

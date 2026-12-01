@@ -89,6 +89,24 @@ describe('Customers API', () => {
       expect(updated.body).toMatchObject({ name: 'Ana S.', email: customer.email });
     });
 
+    it('saves the new e-mail in lower case', async () => {
+      const customer = await createCustomer();
+
+      await api().put(`/customers/${customer.id}`).send({ email: 'Ana.Souza@Example.com' });
+
+      const updated = await api().get(`/customers/${customer.id}`);
+      expect(updated.body.email).toBe('ana.souza@example.com');
+    });
+
+    it('rejects an e-mail that belongs to another customer', async () => {
+      const customer = await createCustomer({ email: 'ana@example.com' });
+      await createCustomer({ name: 'Bruno Lima', email: 'bruno@example.com' });
+
+      const response = await api().put(`/customers/${customer.id}`).send({ email: 'bruno@example.com' });
+
+      expect(response.status).toBe(409);
+    });
+
     it('rejects an invalid e-mail', async () => {
       const customer = await createCustomer();
 
