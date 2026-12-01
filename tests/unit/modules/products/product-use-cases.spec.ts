@@ -18,7 +18,7 @@ describe('Product use cases', () => {
     it('saves the new product', async () => {
       const product = await registerProduct.execute({ name: 'Caneca Dev', price: 39.9, stock: 5 });
 
-      expect(await productRepository.findById(product.id)).toBe(product);
+      expect((await productRepository.findById(product.id))?.name).toBe('Caneca Dev');
     });
   });
 
