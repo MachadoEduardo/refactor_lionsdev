@@ -18,6 +18,7 @@ import { MongoCouponRepository } from '../modules/coupons/infra/database/mongo-c
 import { CouponController } from '../modules/coupons/infra/http/coupon-controller';
 import { CancelOrder } from '../modules/orders/application/cancel-order';
 import { GetOrder } from '../modules/orders/application/get-order';
+import { ListCustomerOrders } from '../modules/orders/application/list-customer-orders';
 import { ListOrders } from '../modules/orders/application/list-orders';
 import { PlaceOrder } from '../modules/orders/application/place-order';
 import { ShipOrder } from '../modules/orders/application/ship-order';
@@ -58,6 +59,7 @@ export function buildContainer(database: Db, overrides: ContainerOverrides = {})
     new GetOrder(orderRepository),
     new ShipOrder(orderRepository, customerRepository, emailSender, clock),
     new CancelOrder(orderRepository, productRepository, customerRepository, emailSender, clock),
+    new ListCustomerOrders(orderRepository, customerRepository),
   );
 
   return {

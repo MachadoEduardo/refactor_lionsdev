@@ -15,6 +15,10 @@ export function toOrderSummaryResponse(order: Order) {
   };
 }
 
+export function toCustomerOrderResponse(order: Order) {
+  return { id: order.id, status: order.status, total: order.total, createdAt: order.createdAt };
+}
+
 export function toOrderDetailsResponse(order: Order) {
   return {
     id: order.id,

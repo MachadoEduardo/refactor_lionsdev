@@ -52,6 +52,13 @@ export class MongoOrderRepository implements OrderRepository {
     return documents.map((document) => this.toEntity(document));
   }
 
+  async findByCustomerFromNewest(customerId: string): Promise<Order[]> {
+    const customerObjectId = toObjectId(customerId);
+    if (!customerObjectId) return [];
+    const documents = await this.collection.find({ customerId: customerObjectId }).sort({ createdAt: -1 }).toArray();
+    return documents.map((document) => this.toEntity(document));
+  }
+
   async hasCustomerUsedCoupon(customerId: string, couponCode: string): Promise<boolean> {
     const customerObjectId = toObjectId(customerId);
     if (!customerObjectId) return false;
