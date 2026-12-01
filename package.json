@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/app.js",
     "seed": "tsx src/seed.ts",
-    "test": "jest --passWithNoTests"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "license": "MIT",
   "dependencies": {

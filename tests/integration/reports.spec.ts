@@ -1,0 +1,27 @@
+import { api, createCustomer, createOrder, createProduct } from './helpers/api-fixtures';
+import { clearDatabase, closeDatabase } from './helpers/test-database';
+
+describe('Reports API', () => {
+  beforeEach(clearDatabase);
+  afterAll(closeDatabase);
+
+  describe('GET /reports/revenue', () => {
+    it('returns zero when there are no orders', async () => {
+      const response = await api().get('/reports/revenue');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ orders: 0, revenue: 0 });
+    });
+
+    it('counts the orders and sums their revenue', async () => {
+      const customer = await createCustomer();
+      const product = await createProduct({ price: 39.9 });
+      await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 1 }] });
+      await createOrder({ customerId: customer.id, items: [{ productId: product.id, quantity: 2 }] });
+
+      const response = await api().get('/reports/revenue');
+
+      expect(response.body).toEqual({ orders: 2, revenue: 119.7 });
+    });
+  });
+});
